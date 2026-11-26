@@ -16,9 +16,14 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.hostname === `www.${APEX}` || url.protocol === "http:") {
+    // Page addresses without the closing slash (/faq) and /index.html are sent to the one real address.
+    // The file server would answer these with a temporary 307, which Google reports as a redirect error.
+    const pagePath = url.pathname.replace(/index\.html$/, "");
+    const needsFix = pagePath !== url.pathname || (!pagePath.endsWith("/") && !pagePath.split("/").pop().includes("."));
+    if (url.hostname === `www.${APEX}` || url.protocol === "http:" || needsFix) {
       url.hostname = APEX;
       url.protocol = "https:";
+      url.pathname = pagePath.endsWith("/") || pagePath.split("/").pop().includes(".") ? pagePath : `${pagePath}/`;
       return Response.redirect(url.toString(), 301);
     }
 
