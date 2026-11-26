@@ -16,6 +16,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // There are no pages for single team members. Any address under /team/ that is not a photo goes to the Team section.
+    if (/^\/team(\/|$)/.test(url.pathname) && !url.pathname.split("/").pop().includes(".")) {
+      return Response.redirect(`https://${APEX}/#team`, 301);
+    }
+
     // Page addresses without the closing slash (/faq) and /index.html are sent to the one real address.
     // The file server would answer these with a temporary 307, which Google reports as a redirect error.
     const pagePath = url.pathname.replace(/index\.html$/, "");

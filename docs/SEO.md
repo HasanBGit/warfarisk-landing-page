@@ -10,9 +10,8 @@ How warfarisk.com is made findable, and how to keep it that way. Everything here
 | --- | --- |
 | `index.html` | The page, with structured data (JSON-LD) in the head: the project, the two papers, the team, the code |
 | `static-copy/index.html` | The same page as plain HTML. The Worker gives it to crawlers that do not run scripts (see below) |
-| `team/<slug>/index.html` | One page per person, with a profile structured-data block. This is what a search for a name finds |
 | `faq/index.html` | The same questions and answers on their own page, with FAQ structured data. The landing page has them too, as rows that open and close |
-| `sitemap.xml` | The home page, the questions page and every team page |
+| `sitemap.xml` | The home page and the questions page |
 | `llms.txt`, `llms-full.txt` | A plain summary for language models |
 
 `public/robots.txt` allows search engines and the named AI crawlers, and points to the sitemap.
@@ -34,7 +33,7 @@ Markup must match what people can see. Only put a fact in structured data if it 
 
 ## One-time steps in the search engines (need your own accounts)
 
-1. **Google Search Console.** Add the domain `warfarisk.com` as a Domain property and verify it with the DNS TXT record Google gives you (add it in Cloudflare, under DNS). Then open Sitemaps and submit `https://warfarisk.com/sitemap.xml`. Then use URL Inspection, then Request Indexing, on the home page and on each team page. Google limits how many a day.
+1. **Google Search Console.** Add the domain `warfarisk.com` as a Domain property and verify it with the DNS TXT record Google gives you (add it in Cloudflare, under DNS). Then open Sitemaps and submit `https://warfarisk.com/sitemap.xml`. Then use URL Inspection, then Request Indexing, on the home page and the questions page. Google limits how many a day.
 2. **Bing Webmaster Tools.** Add the site, or import it from Search Console, and submit the same sitemap. Bing also feeds ChatGPT search.
 3. **IndexNow** (Bing, Yandex and others) is already set up: the key file is in `public/`. Submit changed URLs with a POST to `https://api.indexnow.org/indexnow`.
 

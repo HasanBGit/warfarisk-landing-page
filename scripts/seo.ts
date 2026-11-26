@@ -3,7 +3,6 @@
 //
 //   dist/index.html              the page, plus structured data (JSON-LD) in the head
 //   dist/static-copy/index.html  the same page as plain HTML, for crawlers that do not run scripts
-//   dist/team/<slug>/index.html  one page per team member, so a search for a name finds the project
 //   dist/sitemap.xml
 //   dist/llms.txt, llms-full.txt a plain-text summary for language models
 //
@@ -43,8 +42,7 @@ const write = (path: string, body: string) => {
 const jsonLd = (data: unknown) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
 
 const ids = { website: `${SITE}/#website`, page: `${SITE}/#webpage`, project: `${SITE}/#project`, faq: `${SITE}/#faq` };
-const personUrl = (p: Person) => `${SITE}/team/${p.slug}/`;
-const personId = (p: Person) => `${personUrl(p)}#person`;
+const personId = (p: Person) => `${SITE}/#person-${p.slug}`;
 const articleId = (key: string) => `${SITE}/#paper-${key}`;
 const paperByKey = (key: string) => papers.find((p) => p.key === key)!;
 // The order the authors are printed in on the AI paper.
@@ -85,7 +83,6 @@ function personNode(p: Person, shown: { email?: boolean; profiles?: boolean } = 
     name: p.name,
     honorificPrefix: p.title,
     alternateName: p.alternateNames ? [...p.alternateNames] : undefined,
-    url: personUrl(p),
     image: p.photo ? `${SITE}${p.photo}` : undefined,
     sameAs: sameAs.length ? sameAs : undefined,
     email: shown.email && p.email ? p.email : undefined,
@@ -153,43 +150,6 @@ function homeGraph() {
 }
 
 const isLead = (p: Person) => leads.some((l) => l.id === p.id);
-const describe = (p: Person) =>
-  isLead(p)
-    ? `${displayName(p)} is one of the three project leads of WarfaRisk, an open research project on warfarin dose prediction.`
-    : `${p.name} is a member of the WarfaRisk research team, an open research project on warfarin dose prediction.`;
-
-function personGraph(p: Person) {
-  const url = personUrl(p);
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      website,
-      project,
-      {
-        "@type": "ProfilePage",
-        "@id": `${url}#profile`,
-        url,
-        name: `${p.name} | WarfaRisk team`,
-        description: describe(p),
-        isPartOf: { "@id": ids.website },
-        inLanguage: "en",
-        dateModified: lastmod,
-        mainEntity: { "@id": personId(p) },
-      },
-      { ...personNode(p, { email: true, profiles: true }), description: describe(p), subjectOf: p.authorOfAi ? { "@id": articleId("ai") } : undefined },
-      ...(p.authorOfAi ? [paperNode("ai", false)] : []),
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "WarfaRisk", item: `${SITE}/` },
-          { "@type": "ListItem", position: 2, name: "Team", item: `${SITE}/#team` },
-          { "@type": "ListItem", position: 3, name: p.name, item: url },
-        ],
-      },
-    ],
-  };
-}
-
 // ---- the page and the crawler copy ---------------------------------------------------------------------
 
 const built = readFileSync(`${DIST}index.html`, "utf8");
@@ -211,7 +171,7 @@ for (const [, key] of appSource.matchAll(/key: "([a-z]+)"/g)) {
   if (!present) throw new Error(`The crawler copy is missing the "${key}" section. Add it to src/entry-server.tsx.`);
 }
 
-// ---- one page per person -------------------------------------------------------------------------------
+// ---- shared page shell ----------------------------------------------------------------------------------
 
 const personCss = `:root{--ink:#1c1518;--muted:#5d5458;--line:#e5dce0;--accent:#8a2d5c;--accent-hover:#6f2249;--tint:#f8f3f5}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:#fff;font:400 1.0625rem/1.6 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
@@ -265,56 +225,6 @@ ${o.body}
 `;
 }
 
-function personPage(p: Person): string {
-  const url = personUrl(p);
-  const name = displayName(p);
-  const ai = paperByKey("ai");
-  const others = everyone.filter((o) => o.id !== p.id);
-  const metaDescription = `${describe(p)} Research prototype, not for clinical use.`.slice(0, 200);
-  const authored = p.authorOfAi
-    ? `<h2>Publication</h2><p>${esc(name)} is an author${p.corresponding ? " (corresponding author)" : ""} of <a href="${esc(ai.href)}">${esc(ai.title)}</a>, ${esc(ai.venue)}. DOI: <a href="https://doi.org/${ai.doi}">${ai.doi}</a>.</p>`
-    : "";
-  const arabic = (p.alternateNames ?? []).filter((n) => /[\u0600-\u06FF]/.test(n));
-  const otherNames = (p.alternateNames ?? []).filter((n) => !arabic.includes(n));
-  const names =
-    arabic.length || otherNames.length
-      ? `<p class="muted">${[arabic.length ? `Name in Arabic: <span lang="ar" dir="rtl">${arabic.map(esc).join(", ")}</span>` : "", otherNames.length ? `Also written: ${otherNames.map(esc).join(", ")}` : ""].filter(Boolean).join(". ")}.</p>`
-      : "";
-  const affiliations = p.affiliations?.length
-    ? `<h2>Affiliations</h2><ul>${p.affiliations.map((a) => `<li>${a.url ? `<a href="${esc(a.url)}">${esc(a.name)}</a>` : esc(a.name)}${a.role ? `, ${esc(a.role)}` : ""}</li>`).join("")}</ul>`
-    : "";
-  const profiles = p.profiles?.length
-    ? `<h2>Research profiles</h2><ul>${p.profiles.map((x) => `<li><a href="${esc(x.url)}" rel="me noopener">${esc(x.label)}</a></li>`).join("")}</ul>`
-    : "";
-  const contact = [
-    p.linkedin ? `<li><a href="${esc(p.linkedin)}" rel="me noopener">${esc(name)} on LinkedIn</a></li>` : "",
-    p.email ? `<li>Email: <a href="mailto:${esc(p.email)}">${esc(p.email)}</a></li>` : "",
-    `<li><a href="/">WarfaRisk project page</a></li>`,
-    `<li><a href="${esc(links.code)}">WarfaRisk code on GitHub</a></li>`,
-  ].join("");
-  return shell({
-    title: `${p.name} | WarfaRisk team`,
-    description: metaDescription,
-    url,
-    graph: personGraph(p),
-    ogType: "profile",
-    body: `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">WarfaRisk</a> / <a href="/#team">Team</a> / ${esc(p.name)}</nav>
-<div class="head">${p.photo ? `<img src="${p.photo}" alt="${esc(name)}" width="120" height="120">` : ""}<div><h1>${esc(name)}</h1><p class="muted">${isLead(p) ? "Project lead" : "Team member"}, WarfaRisk</p></div></div>
-<p style="margin-top:24px">${esc(describe(p))}</p>
-${names}
-${authored}
-${affiliations}
-${profiles}
-<h2>About WarfaRisk</h2>
-<p>${esc(SUMMARY)}</p>
-<p>The project is described in two peer-reviewed papers from 2026. The code and trained models are open.</p>
-<h2>Links</h2>
-<ul>${contact}</ul>
-<h2>The rest of the team</h2>
-<ul>${others.map((o) => `<li><a href="${personUrl(o)}">${esc(displayName(o))}</a></li>`).join("")}</ul>`,
-  });
-}
-
 // The questions and answers live on their own page, not on the landing page.
 const faqUrl = `${SITE}/faq/`;
 const faqTitle = "Common questions about WarfaRisk";
@@ -360,11 +270,9 @@ ${faq.map((f) => `<h2>${esc(f.q)}</h2>\n<p>${esc(f.a)}</p>`).join("\n")}
 }
 write("faq/index.html", faqPage());
 
-for (const p of everyone) write(`team/${p.slug}/index.html`, personPage(p));
-
 // ---- sitemap ---------------------------------------------------------------------------------------------
 
-const urls = [`${SITE}/`, faqUrl, ...everyone.map(personUrl)];
+const urls = [`${SITE}/`, faqUrl];
 write(
   "sitemap.xml",
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
@@ -408,7 +316,7 @@ ${papers.map((p) => `- [${p.title}](${p.href}): ${p.venue}. DOI ${p.doi}`).join(
 
 ## Team
 
-${everyone.map((p) => `- [${displayName(p)}](${personUrl(p)}): ${isLead(p) ? "project lead" : "team member"}`).join("\n")}
+${everyone.map((p) => `- ${displayName(p)}: ${isLead(p) ? "project lead" : "team member"}`).join("\n")}
 
 ## Optional
 
@@ -445,10 +353,10 @@ ${papers.map((p) => `- ${p.title}. ${p.venue}. ${p.href} (DOI ${p.doi})`).join("
 ## Team
 
 Project leads:
-${leads.map((p) => `- ${displayName(p)}${p.email ? `, ${p.email}` : ""}${p.linkedin ? `, ${p.linkedin}` : ""}, ${personUrl(p)}`).join("\n")}
+${leads.map((p) => `- ${displayName(p)}${p.email ? `, ${p.email}` : ""}${p.linkedin ? `, ${p.linkedin}` : ""}`).join("\n")}
 
 Team:
-${members.map((p) => `- ${p.name}${p.linkedin ? `, ${p.linkedin}` : ""}, ${personUrl(p)}`).join("\n")}
+${members.map((p) => `- ${p.name}${p.linkedin ? `, ${p.linkedin}` : ""}`).join("\n")}
 
 ## Notice
 
@@ -467,7 +375,6 @@ const checks: [string, boolean][] = [
   ["every FAQ question and answer is in the crawler copy of the landing page", (() => { const text = snapshot.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " "); return faq.every((f) => text.includes(f.q) && text.includes(f.a.slice(0, 60))); })()],
   ["the landing page carries FAQ markup that matches", home.includes('"@type":"FAQPage"')],
   ["structured data parses", (() => { try { JSON.parse(JSON.stringify(homeGraph())); return true; } catch { return false; } })()],
-  ["every person has a page", everyone.every((p) => readFileSync(`${DIST}team/${p.slug}/index.html`, "utf8").includes(`<h1>${esc(displayName(p))}</h1>`))],
 ];
 for (const [name, ok] of checks) console.log(`${ok ? "ok  " : "FAIL"} ${name}`);
 if (checks.some(([, ok]) => !ok)) throw new Error("SEO checks failed");

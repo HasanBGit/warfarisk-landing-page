@@ -48,7 +48,7 @@ function Lead({ person }: { person: Person }) {
       <Avatar person={person} size="lead" />
       <div className="lead-body">
         <h4 className="person-name">
-          <a href={`/team/${person.slug}/`}>{displayName(person)}</a>
+          {displayName(person)}
         </h4>
         {(person.email || person.linkedin) && (
           <div className="person-links">
@@ -71,7 +71,7 @@ function Member({ person }: { person: Person }) {
     <li className="member">
       <Avatar person={person} size="member" />
       <h4 className="person-name">
-        <a href={`/team/${person.slug}/`}>{displayName(person)}</a>
+        {displayName(person)}
       </h4>
       {person.linkedin && <LinkedInLink person={person} />}
     </li>
