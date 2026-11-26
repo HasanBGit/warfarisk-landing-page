@@ -19,7 +19,7 @@ How warfarisk.com is made findable, and how to keep it that way. Everything here
 
 ## Why a separate copy for crawlers
 
-The page is drawn by JavaScript. Google runs it, but most AI crawlers (GPTBot, ClaudeBot, PerplexityBot and others) read only the HTML they are sent and would see an empty page. `worker/index.js` gives those crawlers `static-copy/index.html`, built from the same components, so the text and numbers are identical. Browsers, Googlebot and Bingbot get the normal page. The Worker also sends `www.warfarisk.com` to `warfarisk.com` with a permanent redirect.
+The page is drawn by JavaScript. Google runs it, but most AI crawlers (GPTBot, ClaudeBot, PerplexityBot and others) read only the HTML they are sent and would see an empty page. `worker/index.js` gives those crawlers `static-copy/index.html`, built from the same components, so the text and numbers are identical. Browsers, Googlebot and Bingbot get the normal page. The Worker also sends `http://` and `www.warfarisk.com` to `https://warfarisk.com` in one permanent redirect.
 
 To add a crawler, add its name to `NO_SCRIPT_BOTS` in `worker/index.js`.
 

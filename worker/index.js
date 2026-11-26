@@ -1,6 +1,7 @@
 // Runs in front of the static files, only for the home page and the team pages (see wrangler.jsonc).
 //
-// 1. www.warfarisk.com goes to warfarisk.com with a permanent redirect, so there is one address for the site.
+// 1. http:// and www.warfarisk.com go to https://warfarisk.com in one permanent redirect, so there is one address for the site.
+//    One hop matters: http://www used to go to http://warfarisk.com first, and the http page then answered 200 as a duplicate.
 // 2. Crawlers that do not run scripts (most AI crawlers do not) get the page as plain HTML, from /static-copy/.
 //    It is built from the same components as the live page, so the text and the numbers are the same.
 //    Search engines that render the page (Google, Bing) and every browser get the normal page.
@@ -15,8 +16,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.hostname === `www.${APEX}`) {
+    if (url.hostname === `www.${APEX}` || url.protocol === "http:") {
       url.hostname = APEX;
+      url.protocol = "https:";
       return Response.redirect(url.toString(), 301);
     }
 
