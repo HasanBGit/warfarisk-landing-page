@@ -55,12 +55,6 @@ const project = {
   description: SUMMARY,
   url: `${SITE}/`,
   sameAs: [links.code, links.ui, links.models],
-  sponsor: {
-    "@type": "Organization",
-    name: "Alfaisal AI Center",
-    url: links.aic,
-    parentOrganization: { "@type": "CollegeOrUniversity", name: "Alfaisal University", url: "https://alfaisal.edu" },
-  },
 };
 
 const website = {
@@ -320,7 +314,7 @@ ${everyone.map((p) => `- ${displayName(p)}: ${isLead(p) ? "project lead" : "team
 
 ## Optional
 
-- [Alfaisal AI Center](${links.aic}): supported the project with infrastructure
+- [Alfaisal AI Center](${links.aic})
 `,
 );
 

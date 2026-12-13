@@ -43,16 +43,6 @@ export const leads: Person[] = [
     ],
   },
   {
-    id: "areej",
-    slug: "areej-al-wabil",
-    name: "Areej Al-Wabil",
-    title: "Dr.",
-    photo: "/team/areej.jpg",
-    email: "awabil@alfaisal.edu",
-    linkedin: "https://www.linkedin.com/in/alwabil/",
-    alternateNames: ["Areej Alwabil"],
-  },
-  {
     id: "abdullah",
     slug: "abdullah-alkattan",
     name: "Abdullah N. Alkattan",

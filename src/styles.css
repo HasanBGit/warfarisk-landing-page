@@ -3603,16 +3603,24 @@ ol {
 }
 
 @media (min-width: 860px) {
+  /* Each lead keeps a third of the row, and the leads sit in the middle however many there are. */
   .leads {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(0, calc((100% - 48px) / 3)));
+    justify-content: center;
     gap: 24px;
   }
 
   .lead-card {
     grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
     gap: 20px;
     padding: 28px;
     border-radius: var(--r-card);
+  }
+
+  .lead-card .person-links {
+    justify-content: center;
   }
 
   .avatar-lead {

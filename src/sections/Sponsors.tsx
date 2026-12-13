@@ -11,7 +11,7 @@ export function Sponsors() {
     <section className="section-tight sponsors" aria-labelledby="sponsors-title">
       <div className="container">
         <Reveal className="plain sponsors-block">
-          <h2 id="sponsors-title">Supported by</h2>
+          <h2 id="sponsors-title">With thanks to</h2>
           <ul className="partners">
             {partners.map((p) => (
               <li key={p.name}>
@@ -24,7 +24,7 @@ export function Sponsors() {
               </li>
             ))}
           </ul>
-          <p>The authors thank the Alfaisal AI Center at Alfaisal University for infrastructure support.</p>
+          <p>The authors thank the Alfaisal AI Center at Alfaisal University.</p>
         </Reveal>
       </div>
     </section>
