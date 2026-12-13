@@ -108,7 +108,7 @@ Versions are tagged `vMAJOR.MINOR.PATCH`. Each release on the Releases page has 
 - [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the page, the rules for numbers and wording, and how to open a pull request.
 - [SECURITY.md](SECURITY.md) explains how to report a problem privately.
 
-## With thanks to
+## Supported by
 
 Thanks to Alfaisal University for supporting us.
 

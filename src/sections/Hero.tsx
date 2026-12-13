@@ -29,7 +29,7 @@ export function Hero() {
             </a>
           </div>
           <div className="hero-support">
-            <p>With thanks to</p>
+            <p>Supported by</p>
             <Logos size="sm" />
           </div>
         </div>
