@@ -24,7 +24,7 @@ export function Sponsors() {
               </li>
             ))}
           </ul>
-          <p>The authors thank the Alfaisal AI Center at Alfaisal University.</p>
+          <p>Thanks to Alfaisal University for supporting us.</p>
         </Reveal>
       </div>
     </section>

@@ -110,7 +110,7 @@ Versions are tagged `vMAJOR.MINOR.PATCH`. Each release on the Releases page has 
 
 ## With thanks to
 
-The authors thank the Alfaisal AI Center at Alfaisal University.
+Thanks to Alfaisal University for supporting us.
 
 ## License
 
